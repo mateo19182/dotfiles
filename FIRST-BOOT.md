@@ -12,12 +12,13 @@ Ask before every `sudo` command, and before any push. Skip a step that's already
    `misc` → `~/Documents/misc`, `mymusic` → `~/Music`, `obsidian` → `~/Documents/obsidian-19182`,
    `photoshard` → `~/Pictures/hard`. Wait until `~/Documents/misc/vault.kdbx` exists.
 3. **Secrets.** Run `~/dotfiles/bin/vault-restore` (the vault has no master password).
-   It restores `~/.ssh`, `~/.aws`, the AWS VPN profile, `~/.config/secrets.env` and the Beszel token.
+   It restores `~/.ssh`, `~/.aws`, the AWS VPN profile, the WireGuard configs, `~/.config/secrets.env` and the Beszel token.
    Then `sudo systemctl restart beszel-agent` and check `systemctl status beszel-agent` is active.
 4. **Check SSH.** `ssh -T git@github.com` should greet `mateo19182`.
 5. **Tools.** `mise install`.
 6. **VPNs.** **User:** `sudo tailscale up` (opens a login link) and `mullvad account login`
-   (asks for the account number).
+   (asks for the account number). Then `vpn-import` each file in `~/.config/wireguard` (Proton, AirVPN);
+   they appear in the bar's VPN Manager widget.
 7. **Repos.** **User:** say which repos to clone into `~/Work/{zepo,tribo,personal}`. Clone them with SSH URLs,
    then run `vault-restore` again so their `.env` files come back. It lists any that still wait for a folder.
 8. **Keyring.** Apps keep secrets in GNOME Keyring. The first app that stores one asks for a password for the new
