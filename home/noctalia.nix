@@ -55,7 +55,7 @@
         corner_radius_scale = 0;
         # Own cgroup per app, so restarting Noctalia doesn't kill what it launched.
         launch_apps_as_systemd_services = true;
-        font_family = "JetBrainsMono Nerd Font";
+        font_family = "Noto Sans";
         animation.enabled = false;
         panel = {
           shadow = false;
