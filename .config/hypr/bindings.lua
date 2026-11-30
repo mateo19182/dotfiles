@@ -72,6 +72,8 @@ o.bind("SUPER + PRINT", "Color picker", "pkill hyprpicker || hyprpicker -a")
 ---------------------------------------------------------------------------
 o.bind("F9", "Dictation (hold to talk)", hl.dsp.global("anomaly.hex:dictation"))
 o.bind("SUPER + CTRL + X", "Toggle dictation", "hex dictation toggle")
+o.bind("SUPER + CTRL + M", "Toggle meeting recording",
+  [[sh -c 'if [ "$(hex status --json | jq -r .meeting.state)" = idle ]; then hex meetings record; else hex meetings stop; fi']])
 
 ---------------------------------------------------------------------------
 -- Windows

@@ -82,7 +82,7 @@ in
   gtk = {
     enable = true;
     font = {
-      name = "JetBrainsMono Nerd Font";
+      name = "Noto Sans";
       size = 10;
     };
     theme = {

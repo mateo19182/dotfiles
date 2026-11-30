@@ -21,7 +21,16 @@
     useUserPackages = true;
     backupFileExtension = "hm-backup";
     extraSpecialArgs = { inherit inputs user; };
-    users.${user.name} = import ../../home;
+    users.${user.name} = {
+      imports = [ ../../home ];
+      services.udiskie.settings.device_config = [
+        {
+          # Secondary encrypted disk. Unlock it from the file manager when needed.
+          id_uuid = "1d70eb9c-bc2e-4bfa-ba13-630d097df186";
+          automount = false;
+        }
+      ];
+    };
   };
 
   # Test run: `nix build .#nixosConfigurations.zbook.config.system.build.vm && ./result/bin/run-zbook-vm`,
