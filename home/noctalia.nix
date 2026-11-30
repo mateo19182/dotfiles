@@ -29,6 +29,13 @@
   xdg.configFile."noctalia/palettes".source =
     config.lib.file.mkOutOfStoreSymlink "${user.dotfiles}/.config/noctalia/palettes";
 
+  # Nautilus right-click → Scripts → "Send via Taildrop" opens the taildrop plugin's device picker.
+  home.file.".local/share/nautilus/scripts/Send via Taildrop".source =
+    pkgs.writeShellScript "send-via-taildrop" ''
+      mapfile -t selected < <(printf %s "''${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}")
+      exec ${pkgs.python3}/bin/python3 ${inputs.noctalia-community-plugins}/taildrop/bin/noctalia-taildrop "''${selected[@]}"
+    '';
+
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
@@ -162,6 +169,7 @@
           "ayagmar/headroom"
           "andrewdems/vpn-manager"
           "rylos/tailnet"
+          "carlocamacho/taildrop"
         ];
       };
     };
