@@ -1,5 +1,5 @@
 # HP ZBook Ultra G1a 14" (AMD Strix Halo). Kernel 7.2+ has the ISP4 webcam driver.
-{ inputs, lib, pkgs, ... }:
+{ config, inputs, lib, pkgs, ... }:
 {
   imports = with inputs.nixos-hardware.nixosModules; [
     common-cpu-amd
@@ -21,6 +21,10 @@
     ];
     initrd.kernelModules = [ "amdgpu" ];
     kernelModules = [ "kvm-amd" ];
+    # Webcam driver deadlocks on a failed stream start, freezing the camera until reboot.
+    extraModulePackages = [
+      (config.boot.kernelPackages.callPackage ../../pkgs/amd-isp4-capture-fix.nix { })
+    ];
     # Same as the current Arch install: wake from s2idle via the ACPI RTC alarm.
     kernelParams = [ "rtc_cmos.use_acpi_alarm=1" ];
   };
