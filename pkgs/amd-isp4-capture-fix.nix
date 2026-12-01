@@ -1,7 +1,8 @@
-# AMD ISP4 webcam driver rebuilt out of tree with the start-stream deadlock and
-# restream format fixes, so the kernel itself stays in the binary cache. Installed
-# under updates/, which depmod prefers over the in-tree module. Drop once both
-# fixes are in the kernel.
+# AMD ISP4 webcam driver rebuilt out of tree with two pending upstream fixes, so
+# the kernel itself stays in the binary cache. Installed under updates/, which
+# depmod prefers over the in-tree module. Drop each patch once it is in the kernel:
+#   deadlock:    https://lore.kernel.org/all/20261028-isp4-start-stream-deadlock-v1-1-babd80273148@proton.me/
+#   keep-format: https://lore.kernel.org/all/20261201-isp4-start-stream-deadlock-v3-1-21b41d0448d7@gmail.com/
 { stdenv, kernel, kernelModuleMakeFlags }:
 stdenv.mkDerivation {
   pname = "amd-isp4-capture-fix";
@@ -12,7 +13,7 @@ stdenv.mkDerivation {
   '';
   patches = [
     ./amd-isp4-capture-deadlock.patch
-    ./amd-isp4-capture-restream-format.patch
+    ./amd-isp4-capture-keep-format.patch
   ];
 
   nativeBuildInputs = kernel.moduleBuildDependencies;
