@@ -1,0 +1,44 @@
+From 1f0a76aec3344d5bad9c926e7206f2f6a494375b Mon Sep 17 00:00:00 2001
+From: Mateo Amado Ares <mateoamadoares@gmail.com>
+Date: Mon, 30 Nov 2026 22:49:55 +0100
+Subject: [PATCH] media: amd: isp4: keep the subdev format when a stream stops
+
+isp4sd_uninit_stream() clears the subdev pad format when a stream stops,
+but the video node only sets it at probe and on VIDIOC_S_FMT. Restarting
+a stream without S_FMT, which Chromium does during video calls, then
+fails:
+
+  amd_isp_capture amd_isp_capture: fail to get out prop
+  amd_isp_capture amd_isp_capture: fail to setup output
+
+Keep the format across stream stop.
+
+Fixes: 4e5e7a7ddb4a ("media: platform: amd: isp4 subdev and firmware loading handling added")
+Cc: stable@vger.kernel.org
+Suggested-by: Bin Du <bin.du@amd.com>
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Mateo Amado Ares <mateoamadoares@gmail.com>
+---
+ drivers/media/platform/amd/isp4/isp4_subdev.c | 9 ---------
+ 1 file changed, 9 deletions(-)
+
+diff --git a/drivers/media/platform/amd/isp4/isp4_subdev.c b/drivers/media/platform/amd/isp4/isp4_subdev.c
+index a108d90ac..5b63909d3 100644
+--- a/drivers/media/platform/amd/isp4/isp4_subdev.c
++++ b/drivers/media/platform/amd/isp4/isp4_subdev.c
+@@ -354,15 +354,6 @@ static void isp4sd_uninit_stream(struct isp4_subdev *isp_subdev,
+ 	struct isp4sd_sensor_info *sensor_info = &isp_subdev->sensor_info;
+ 	struct isp4sd_output_info *output_info = &sensor_info->output_info;
+ 	struct isp4_interface *ispif = &isp_subdev->ispif;
+-	struct v4l2_mbus_framefmt *format;
+-
+-	format = v4l2_subdev_state_get_format(state, pad, 0);
+-	if (!format) {
+-		dev_err(isp_subdev->dev, "fail to get v4l2 format\n");
+-	} else {
+-		memset(format, 0, sizeof(*format));
+-		format->code = MEDIA_BUS_FMT_YUYV8_1_5X8;
+-	}
+ 
+ 	isp4if_clear_bufq(ispif);
+ 	isp4if_clear_cmdq(ispif);
