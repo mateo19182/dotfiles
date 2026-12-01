@@ -1,4 +1,4 @@
-From 1f0a76aec3344d5bad9c926e7206f2f6a494375b Mon Sep 17 00:00:00 2001
+From c09269984df6ee63f871ce560c8deaa78f0b8150 Mon Sep 17 00:00:00 2001
 From: Mateo Amado Ares <mateoamadoares@gmail.com>
 Date: Mon, 30 Nov 2026 22:49:55 +0100
 Subject: [PATCH] media: amd: isp4: keep the subdev format when a stream stops
@@ -19,14 +19,21 @@ Suggested-by: Bin Du <bin.du@amd.com>
 Assisted-by: Claude:claude-opus-5-5
 Signed-off-by: Mateo Amado Ares <mateoamadoares@gmail.com>
 ---
- drivers/media/platform/amd/isp4/isp4_subdev.c | 9 ---------
- 1 file changed, 9 deletions(-)
+ drivers/media/platform/amd/isp4/isp4_subdev.c | 14 ++------------
+ 1 file changed, 2 insertions(+), 12 deletions(-)
 
 diff --git a/drivers/media/platform/amd/isp4/isp4_subdev.c b/drivers/media/platform/amd/isp4/isp4_subdev.c
-index a108d90ac..5b63909d3 100644
+index 08512f060..a72d265cd 100644
 --- a/drivers/media/platform/amd/isp4/isp4_subdev.c
 +++ b/drivers/media/platform/amd/isp4/isp4_subdev.c
-@@ -354,15 +354,6 @@ static void isp4sd_uninit_stream(struct isp4_subdev *isp_subdev,
+@@ -348,21 +348,11 @@ static int isp4sd_init_stream(struct isp4_subdev *isp_subdev)
+ 	return 0;
+ }
+ 
+-static void isp4sd_uninit_stream(struct isp4_subdev *isp_subdev,
+-				 struct v4l2_subdev_state *state, u32 pad)
++static void isp4sd_uninit_stream(struct isp4_subdev *isp_subdev)
+ {
  	struct isp4sd_sensor_info *sensor_info = &isp_subdev->sensor_info;
  	struct isp4sd_output_info *output_info = &sensor_info->output_info;
  	struct isp4_interface *ispif = &isp_subdev->ispif;
@@ -42,3 +49,12 @@ index a108d90ac..5b63909d3 100644
  
  	isp4if_clear_bufq(ispif);
  	isp4if_clear_cmdq(ispif);
+@@ -785,7 +775,7 @@ static void __isp4sd_stop_stream(struct isp4_subdev *isp_subdev,
+ 			dev_dbg(dev, "wait stop stream suc\n");
+ 	}
+ 
+-	isp4sd_uninit_stream(isp_subdev, state, pad);
++	isp4sd_uninit_stream(isp_subdev);
+ }
+ 
+ static int isp4sd_stop_stream(struct isp4_subdev *isp_subdev,

@@ -2,7 +2,7 @@
 # the kernel itself stays in the binary cache. Installed under updates/, which
 # depmod prefers over the in-tree module. Drop each patch once it is in the kernel:
 #   deadlock:    https://lore.kernel.org/all/20261028-isp4-start-stream-deadlock-v1-1-babd80273148@proton.me/
-#   keep-format: https://lore.kernel.org/all/20261201-isp4-start-stream-deadlock-v2-1-7e654e81e243@gmail.com/
+#   keep-format: https://lore.kernel.org/all/20261201-isp4-start-stream-deadlock-v3-1-21b41d0448d7@gmail.com/
 { stdenv, kernel, kernelModuleMakeFlags }:
 stdenv.mkDerivation {
   pname = "amd-isp4-capture-fix";
