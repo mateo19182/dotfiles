@@ -59,6 +59,7 @@ in
       tree
       man-pages
       gum
+      libsecret # secret-tool: the vault wrapper and canonfig secrets
       imagemagick
       ffmpeg
       yt-dlp
