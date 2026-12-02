@@ -217,6 +217,12 @@ in
     };
   };
 
+  # canonfig writes its sync unit with a Debian-style PATH; NixOS keeps secret-tool in the user profile.
+  xdg.configFile."systemd/user/canonfig-sync.service.d/nixos-path.conf".text = ''
+    [Service]
+    Environment=PATH=%h/.local/share/mise/installs/node/24.22.3/bin:/etc/profiles/per-user/${user.name}/bin:/run/current-system/sw/bin
+  '';
+
   # Hourly refresh of the Tribo Brain reader copy (`brain.py install --no-schedule`: no cron on NixOS).
   systemd.user = {
     services.tribo-brain-update = {
