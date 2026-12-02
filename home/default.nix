@@ -217,6 +217,29 @@ in
     };
   };
 
+  # Hourly refresh of the Tribo Brain reader copy (`brain.py install --no-schedule`: no cron on NixOS).
+  systemd.user = {
+    services.tribo-brain-update = {
+      Unit.Description = "Update the Tribo Brain reader copy";
+      Service = {
+        Type = "oneshot";
+        Environment = [
+          "PATH=${lib.makeBinPath [ pkgs.git pkgs.gh pkgs.python3 ]}"
+          "GIT_TERMINAL_PROMPT=0"
+        ];
+        ExecStart = "${pkgs.python3}/bin/python3 %h/.local/share/tribo-brain/brain.py update";
+      };
+    };
+    timers.tribo-brain-update = {
+      Unit.Description = "Hourly Tribo Brain update";
+      Timer = {
+        OnCalendar = "hourly";
+        Persistent = true;
+      };
+      Install.WantedBy = [ "timers.target" ];
+    };
+  };
+
   xdg = {
     enable = true;
     # uwsm starts these with the session.
