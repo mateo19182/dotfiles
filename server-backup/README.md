@@ -21,6 +21,8 @@ Service dumps are plain .sql and Ghost content a plain .tar before Restic handle
 compression. Each backup must complete and pass a small restore-probe test.
 The probe is not a full service recovery test. Weekly checks read 5% of repo data.
 An absent/wrong/read-only Toshiba drive fails instead of using the main disk.
+Likewise a source drive in source_mounts (/mnt/data, /mnt/archive) that is unmounted or
+wrong fails the run instead of skipping its folders as moved.
 
 Current policy (opt-in since 2026-11-01)
 Nothing is backed up unless config.json selects it. Project folders, ~/.local/share and
@@ -121,5 +123,5 @@ and reconstruct recorded refs. Reinstall dependencies and redownload public data
 Test service restoration before directing real traffic to restored databases.
 
 `sqlite_scan_skip` (list of paths): roots under these paths are not walked to find SQLite
-databases; any database there is backed up as a plain file. Set to /mnt/data because walking
-the slow Seagate took hours and it holds only one tiny database.
+databases; any database there is backed up as a plain file. Set to /mnt/data and /mnt/archive because walking
+the slow Seagates took hours and it holds only one tiny database.

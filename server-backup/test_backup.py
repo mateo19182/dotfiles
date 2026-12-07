@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from policy import BackupError, selection_plan, validate_mount, is_excluded
+from policy import BackupError, selection_plan, validate_mount, validate_sources, is_excluded
 from runner import Runner
 
 
@@ -52,6 +52,18 @@ class SafetyTests(unittest.TestCase):
         with patch('policy.subprocess.run', return_value=SimpleNamespace(returncode=1)):
             with self.assertRaisesRegex(BackupError, 'not mounted'):
                 validate_mount(profile, True)
+
+    def test_unmounted_source_drive_fails_instead_of_skipping(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = {'selections': [{'id': 'a', 'kind': 'files', 'path': temp, 'choice': 'both'}],
+                      'exclude_patterns': [], 'protected_paths': [],
+                      'source_mounts': {temp: 'expected'}}
+            with patch('policy.subprocess.run', return_value=SimpleNamespace(returncode=1)):
+                with self.assertRaisesRegex(BackupError, 'missing or contains the wrong drive'):
+                    validate_sources(config, 'local')
+            found = SimpleNamespace(returncode=0, stdout=json.dumps({'filesystems': [{'uuid': 'expected'}]}))
+            with patch('policy.subprocess.run', return_value=found):
+                self.assertEqual(validate_sources(config, 'local')[0], [temp])
 
     def test_restic_partial_backup_returns_output(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -98,7 +110,7 @@ class RecoveryTest(unittest.TestCase):
             key.chmod(0o600)
             config = {'host': 'backup-test', 'restic_binary': '/home/mateo/.local/bin/restic',
                       'password_file': str(key), 'recovery_key_saved': True,
-                      'data_uuid': 'unused', 'exclude_patterns': ['node_modules', '.cache'],
+                      'source_mounts': {}, 'exclude_patterns': ['node_modules', '.cache'],
                       'protected_paths': [], 'selections': [
                         {'id':'work','kind':'files','path':str(source),'choice':'both'},
                         {'id':'models','kind':'files','path':str(models),'choice':'local'},
@@ -152,7 +164,7 @@ class RecoveryTest(unittest.TestCase):
             sent = []
             config = {'host': 'backup-test', 'restic_binary': '/home/mateo/.local/bin/restic',
                       'password_file': str(key), 'recovery_key_saved': True,
-                      'data_uuid': 'unused', 'exclude_patterns': [], 'protected_paths': [],
+                      'source_mounts': {}, 'exclude_patterns': [], 'protected_paths': [],
                       'selections': [{'id':'work','kind':'files','path':str(source),'choice':'both'}],
                       'profiles': {'local': {'repository': str(root/'repo')}},
                       'retention': {'last': 10}, 'report_new_min_bytes': 1000}
@@ -188,7 +200,7 @@ class RecoveryTest(unittest.TestCase):
             config_file = root/'config.json'
             config = {'host': 'backup-test', 'restic_binary': '/home/mateo/.local/bin/restic',
                       'password_file': str(key), 'recovery_key_saved': True,
-                      'data_uuid': 'unused', 'exclude_patterns': [], 'protected_paths': [],
+                      'source_mounts': {}, 'exclude_patterns': [], 'protected_paths': [],
                       'selections': [{'id':'work','kind':'files','path':str(source),'choice':'both'},
                                      {'id':'gone','kind':'files','path':str(root/'moved'),'choice':'both'}],
                       'profiles': {'local': {'repository': str(root/'repo')}},
@@ -253,7 +265,7 @@ class RecoveryTest(unittest.TestCase):
             key.chmod(0o600)
             config = {'host': 'backup-test', 'restic_binary': '/home/mateo/.local/bin/restic',
                       'password_file': str(key), 'recovery_key_saved': True,
-                      'data_uuid': 'unused', 'exclude_patterns': [], 'protected_paths': [],
+                      'source_mounts': {}, 'exclude_patterns': [], 'protected_paths': [],
                       'selections': [{'id':'slow','kind':'files','path':str(source),'choice':'both'}],
                       'profiles': {'local': {'repository': str(root/'repo')}},
                       'retention': {'last': 10}, 'sqlite_scan_skip': [str(source)]}
@@ -292,7 +304,7 @@ class RecoveryTest(unittest.TestCase):
             key.chmod(0o600)
             config = {'host': 'backup-test', 'restic_binary': '/home/mateo/.local/bin/restic',
                       'password_file': str(key), 'recovery_key_saved': True,
-                      'data_uuid': 'unused', 'exclude_patterns': [], 'protected_paths': [],
+                      'source_mounts': {}, 'exclude_patterns': [], 'protected_paths': [],
                       'selections': [{'id':'work','kind':'files','path':str(source),'choice':'both'}],
                       'profiles': {'local': {'repository': str(root/'repo'), 'auto_retention': True}},
                       'retention': {'weekly':4,'monthly':6}}

@@ -100,15 +100,17 @@ def validate_mount(profile, writable):
 
 def validate_sources(config, target):
     """Return (roots, excluded, missing). A moved or deleted selection is skipped and reported
-    rather than failing the run; an unmounted data drive still fails it."""
+    rather than failing the run; an unmounted source drive still fails it."""
     roots, excluded = selection_plan(config, target)
-    # Check the drive before dropping missing roots: an unmounted drive would otherwise look like
-    # moved folders and produce a partial snapshot that cloud retention keeps as the only copy.
-    if any(Path(root).is_relative_to(Path('/mnt/data')) for root in roots):
-        result = subprocess.run(['findmnt', '--json', '--mountpoint', '/mnt/data',
+    # Check each source drive before dropping missing roots: an unmounted drive would otherwise look
+    # like moved folders and produce a partial snapshot that cloud retention keeps as the only copy.
+    for mount, uuid in config['source_mounts'].items():
+        if not any(Path(root).is_relative_to(Path(mount)) for root in roots):
+            continue
+        result = subprocess.run(['findmnt', '--json', '--mountpoint', mount,
                                  '--output', 'UUID'], capture_output=True, text=True)
-        if result.returncode or json.loads(result.stdout)['filesystems'][0].get('uuid') != config['data_uuid']:
-            raise BackupError('/mnt/data is missing or contains the wrong drive')
+        if result.returncode or json.loads(result.stdout)['filesystems'][0].get('uuid') != uuid:
+            raise BackupError(f'{mount} is missing or contains the wrong drive')
     missing = [root for root in roots if not Path(root).exists() or not os.access(root, os.R_OK)]
     roots = [root for root in roots if root not in missing]
     if not roots:
