@@ -139,6 +139,7 @@ in
 
       # Audio production
       bitwig-studio
+      vital
       vcv-rack
       yabridge
       yabridgectl
@@ -189,6 +190,9 @@ in
   xdg.configFile."xkb/symbols/es-ansi".source = link ".config/xkb/symbols/es-ansi";
 
   home.file.".local/bin/linkwarden-add".source = link "bin/linkwarden-add";
+
+  # Bitwig projects reference Vital by this path.
+  home.file.".clap/Vital.clap".source = "${pkgs.vital}/lib/clap/Vital.clap";
 
   programs = {
     home-manager.enable = true;
