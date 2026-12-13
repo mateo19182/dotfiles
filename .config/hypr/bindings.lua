@@ -83,12 +83,17 @@ o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.bind("SUPER + J", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + P", "Pseudo window", hl.dsp.window.pseudo())
 o.bind("SUPER + T", "Toggle floating", hl.dsp.window.float({ action = "toggle" }))
--- Pin only applies to floating windows, so float first.
+-- Pin only applies to floating windows: float then pin, or unpin then tile.
 o.bind("SUPER + O", "Pin window on all workspaces", function()
   local window = hl.get_active_window()
   if not window then return end
-  if not window.floating then hl.dispatch(hl.dsp.window.float({ action = "toggle" })) end
-  hl.dispatch(hl.dsp.window.pin())
+  if window.pinned then
+    hl.dispatch(hl.dsp.window.pin())
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+  else
+    if not window.floating then hl.dispatch(hl.dsp.window.float({ action = "toggle" })) end
+    hl.dispatch(hl.dsp.window.pin())
+  end
 end)
 o.bind("SUPER + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.bind("SUPER + ALT + F", "Full width", hl.dsp.window.fullscreen({ mode = "maximized" }))
