@@ -57,8 +57,19 @@
 
   time.timeZone = "Europe/Madrid";
   i18n.defaultLocale = "en_US.UTF-8";
-  # Noctalia's calendar takes the first weekday from LC_TIME (see home/noctalia.nix).
-  i18n.extraLocales = [ "en_GB.UTF-8/UTF-8" ];
+  # English text, Spanish formats. LC_TIME is en_GB, not es_ES, to keep English day and
+  # month names while getting Monday-first weeks, 24h time and dd/mm/yyyy.
+  i18n.extraLocaleSettings = {
+    LC_TIME = "en_GB.UTF-8";
+    LC_NUMERIC = "es_ES.UTF-8";
+    LC_MONETARY = "es_ES.UTF-8";
+    LC_PAPER = "es_ES.UTF-8";
+    LC_MEASUREMENT = "es_ES.UTF-8";
+    LC_ADDRESS = "es_ES.UTF-8";
+    LC_TELEPHONE = "es_ES.UTF-8";
+    LC_NAME = "es_ES.UTF-8";
+    LC_IDENTIFICATION = "es_ES.UTF-8";
+  };
   console.keyMap = "es";
 
   users.users.${user.name} = {

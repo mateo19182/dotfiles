@@ -36,9 +36,6 @@
       exec ${pkgs.python3}/bin/python3 ${inputs.noctalia-community-plugins}/taildrop/bin/noctalia-taildrop "''${selected[@]}"
     '';
 
-  # en_GB weeks start on Monday; the clock formats are explicit, so nothing else changes.
-  systemd.user.services.noctalia.Service.Environment = [ "LC_TIME=en_GB.UTF-8" ];
-
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
