@@ -57,6 +57,8 @@
 
   time.timeZone = "Europe/Madrid";
   i18n.defaultLocale = "en_US.UTF-8";
+  # Noctalia's calendar takes the first weekday from LC_TIME (see home/noctalia.nix).
+  i18n.extraLocales = [ "en_GB.UTF-8/UTF-8" ];
   console.keyMap = "es";
 
   users.users.${user.name} = {
