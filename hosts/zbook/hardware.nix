@@ -21,10 +21,6 @@
     ];
     initrd.kernelModules = [ "amdgpu" ];
     kernelModules = [ "kvm-amd" ];
-    # Webcam driver deadlocks on a failed stream start, freezing the camera until reboot.
-    extraModulePackages = [
-      (config.boot.kernelPackages.callPackage ../../pkgs/amd-isp4-capture-fix.nix { })
-    ];
     # Same as the current Arch install: wake from s2idle via the ACPI RTC alarm.
     kernelParams = [ "rtc_cmos.use_acpi_alarm=1" ];
   };

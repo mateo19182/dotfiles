@@ -103,18 +103,35 @@ in
 
     autofirma = {
       enable = true;
+      # Frozen too, or it is rebuilt against the new CA bundle and refetches the changed certs.
+      truststore.package =
+        let
+          system = pkgs.stdenv.hostPlatform.system;
+          cacert = inputs.autofirma-nix.inputs.nixpkgs.legacyPackages.${system}.cacert.override {
+            blacklist = [ "Comodo AAA Services root" ]; # same as NixOS (CVE-2026-111943)
+            extraCertificateFiles = [ ];
+            extraCertificateStrings = [ ];
+          };
+          frozen = inputs.autofirma-nix.packages.${system}.autofirma-truststore.override {
+            caBundle = "${cacert}/etc/ssl/certs/ca-bundle.crt";
+          };
+        in
+        frozen // { override = _: frozen; };
       # Upstream's Maven dependency hashes drift; pin the ones that changed. When a
       # build fails with "hash mismatch", put the "got:" hash here.
       package =
-        (inputs.autofirma-nix.lib.mkAutofirma pkgs {
-          maven-dependencies-hash = {
-            "autofirma.clienteafirma".hash = "sha256-fWpSqMtG3iYTxbd8XMxI/tukcthdeBcGY/ZrI8ZDt5M=";
-            "autofirma.clienteafirma.dependencies.jmulticard".hash =
-              "sha256-K63gBzsQiKMkpD27kFa6AGk/bcaIOxRxXNWLEff/Xac=";
-            "autofirma.clienteafirma.dependencies.clienteafirma-external".hash =
-              "sha256-bSW7wR6XOSW4pjdznSVE1tHWKNdsn3UQPwx2Hz94ftU=";
-          };
-        }).autofirma;
+        (inputs.autofirma-nix.lib.mkAutofirma
+          inputs.autofirma-nix.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}
+          {
+            maven-dependencies-hash = {
+              "autofirma.clienteafirma".hash = "sha256-fWpSqMtG3iYTxbd8XMxI/tukcthdeBcGY/ZrI8ZDt5M=";
+              "autofirma.clienteafirma.dependencies.jmulticard".hash =
+                "sha256-K63gBzsQiKMkpD27kFa6AGk/bcaIOxRxXNWLEff/Xac=";
+              "autofirma.clienteafirma.dependencies.clienteafirma-external".hash =
+                "sha256-bSW7wR6XOSW4pjdznSVE1tHWKNdsn3UQPwx2Hz94ftU=";
+            };
+          }
+        ).autofirma;
       firefoxIntegration.enable = true;
     };
     configuradorfnmt.enable = true;

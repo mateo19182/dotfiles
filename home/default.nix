@@ -126,10 +126,7 @@ in
       spotify
       libreoffice
       calibre
-      # Obsidian 1.15.1 ships Electron 43; on nixpkgs' Electron 45 it pops up a "reading 'origin'"
-      # error at every start. Don't run the official build in steam-run instead: its sandbox has a
-      # private /tmp, so links it opens start a second Chrome on the same profile and log you out.
-      (obsidian.override { electron = electron_43; })
+      obsidian
       pinta
       kdePackages.okular
       nautilus
