@@ -95,7 +95,7 @@ in
       agents.claude-code
       agents.codex
       agents.amp
-      agents.cursor-agent
+      cursor-cli
       agents.pi
       agents.t3code # `t3` CLI, for the terminal and remote use
       (withSecretService agents.t3code-desktop "t3code-desktop")
