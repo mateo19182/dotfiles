@@ -42,9 +42,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Frozen with its own nixpkgs: EADTrust changed its root certs, so newer builds fail their hash
+    # check. Unpin once nix-community/autofirma-nix#1313 is fixed.
     autofirma-nix = {
-      url = "github:nix-community/autofirma-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-community/autofirma-nix/89eac1a308cb9aa314e79e67c6cac04953e0fc4e";
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/58d0d3e9d527ca7263be6a45d1f86eacdc700dab";
       inputs.home-manager.follows = "home-manager";
     };
   };
