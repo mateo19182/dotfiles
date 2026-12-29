@@ -185,7 +185,10 @@ in
   # Spanish layout for ANSI keyboards, used as kb_layout in hypr/input.lua.
   xdg.configFile."xkb/symbols/es-ansi".source = link ".config/xkb/symbols/es-ansi";
 
-  home.file.".local/bin/linkwarden-add".source = link "bin/linkwarden-add";
+  # The desktop session has no python3 on PATH.
+  home.file.".local/bin/linkwarden-add".source = pkgs.writeShellScript "linkwarden-add" ''
+    exec ${pkgs.python3}/bin/python3 ${link "bin/linkwarden-add"} "$@"
+  '';
 
   programs = {
     home-manager.enable = true;
